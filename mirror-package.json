@@ -37,8 +37,8 @@
       "sha256": "5cff6ac86f8e1678ea4e03065a12add28d6d2994a59fe049bc1ce119d2142436"
     },
     "public/release.json": {
-      "bytes": 1511,
-      "sha256": "92f73a5650ecf97f7e9989dcb7e6f0e5106ac5b22ef87d091d743a1090d2ad65"
+      "bytes": 1465,
+      "sha256": "ad38da97c888f21422a74c90f2175751ffe1aca31d19045f8de13699bfe41028"
     },
     "public/.nojekyll": {
       "bytes": 0,
@@ -53,8 +53,8 @@
       "sha256": "414f77d9e3880a876cf29b2122262ed3d4bc99d4a8e4844e21025dad18a7cdeb"
     },
     "README.md": {
-      "bytes": 822,
-      "sha256": "8eaefd010d8e2355208847562ee7a7cd5bedf0b4aad8d03d14e50c5cdd6a7144"
+      "bytes": 2366,
+      "sha256": "f8a24dca266b9f6eead287e60afbf3cfc651d286cef250abd6dc2a0812d82ece"
     }
   },
   "deployed": false,
