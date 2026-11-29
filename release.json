@@ -1,13 +1,13 @@
 {
-  "release_id": "demo-f15dd357e2e5",
-  "source_commit": "f15dd357e2e5dc68825134d3a1503de6c860dd4f",
+  "release_id": "demo-06d2c39d8c2e",
+  "source_commit": "06d2c39d8c2ee7d94ccbdef9dbe7b2f2c4cd2e93",
   "synthetic_only": true,
   "commercial_use": false,
   "data_as_of": "2026-11-01",
   "files": {
     "index.html": {
-      "sha256": "e32e53752daf74d687bb2489d35c47943b286420ca857567a207719111886684",
-      "bytes": 15454
+      "sha256": "94fb8b7348d940d153f58dff3a7a2530ca6312f798f2ac340e8545acdcaf22c9",
+      "bytes": 15604
     },
     "styles.css": {
       "sha256": "5aa501ae7e75ebe39491c5a2eca1f9a750b9be0dad0186416409acde69382b16",

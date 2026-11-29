@@ -5,7 +5,7 @@
 *{box-sizing:border-box}body{margin:auto;padding:24px;max-width:880px;background:#f3f5f4;color:#162622;font:17px/1.5 "Source Sans 3",system-ui,sans-serif}h1{line-height:1.1}form,article{background:white;border:1px solid #c9d3ce;border-radius:12px;padding:18px}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}label{display:grid;gap:4px}input,button{font:inherit;padding:9px;border:1px solid #71827c;border-radius:5px;min-width:0}button{background:#135a45;color:white;cursor:pointer;align-self:end}article{margin:10px 0}article p{margin:6px 0}a{color:#07583f}#status{font-weight:600}
 </style>
 <main><h1>Цены подержанных автомобилей</h1>
-<p>Сравните цены предложений в наличии у автосалонов. Поиск охватывает соседние годы выпуска (±1 год) и пробег в пределах ±50 000 км.</p>
+<p>Сравните цены предложений в наличии у автосалонов. Поиск охватывает соседние годы выпуска (±1 год) и пробег в пределах ±50 000 км. Для сравнения цен внутри выдачи должны совпадать марка, модель, поколение, кузов, коробка, привод, тип, объём и мощность двигателя.</p>
 <form id="search">
 <label>Марка<input id="make" required value="Volkswagen"></label>
 <label>Модель<input id="model" required value="Polo"></label>
@@ -13,7 +13,7 @@
 <label>Пробег, км<input id="km" type="number" min="0" max="2000000" required value="90000"></label>
 <label>Город (по желанию)<input id="city"></label>
 <button>Найти предложения</button></form>
-<p id="status" role="status"></p><section id="offers" aria-label="Результаты подбора"></section>
+<p id="status" role="status"></p><button id="nationwide" type="button" hidden>Искать по всем городам</button><section id="offers" aria-label="Результаты подбора"></section>
 <p>Цены и наличие сообщают автосалоны. Уточняйте условия по ссылке продавца. <a href="https://autosalons.ru/dlya-ii/">Источник и условия использования</a></p></main>
 <script>
 const field = id => document.getElementById(id);
@@ -21,10 +21,18 @@ const money = n => n.toLocaleString('ru-RU') + ' ₽';
 let active;
 function reset() {
   active?.abort();
+  field('nationwide').hidden = true;
   field('offers').replaceChildren();
   field('status').textContent = '';
 }
 field('search').addEventListener('input', reset);
+
+field('nationwide').addEventListener('click', () => {
+  field('city').value = '';
+  field('search').requestSubmit();
+});
+
+class UnknownCityError extends Error {}
 
 function eligible(row, km, year) {
   return row.condition === 'used' && row.availability === 'in_stock' &&
@@ -43,6 +51,12 @@ async function load(params, signal) {
   do {
     params.set('offset', offset);
     const response = await fetch('https://autosalons.ru/api/cars/?' + params, {signal, credentials:'omit'});
+    if (response.status === 400 && params.has('city')) {
+      const body = await response.json().catch(() => null);
+      if (typeof body?.error === 'string' && body.error.startsWith('city: такого города нет')) {
+        throw new UnknownCityError();
+      }
+    }
     if (!response.ok) throw Error('Источник вернул HTTP ' + response.status + '.');
     const page = await response.json();
     if (page.version !== 1 || page.source !== 'https://autosalons.ru' || !Array.isArray(page.items) ||
@@ -59,30 +73,50 @@ async function load(params, signal) {
   return {items:[...items.values()], stamp};
 }
 
+function comparisonKey(row) {
+  const fields = [row.make, row.model, row.generation, row.body_type, row.gearbox, row.drive, row.engine?.type];
+  if (!fields.every(value => typeof value === 'string' && value.trim()) ||
+      !Number.isFinite(row.engine?.power_hp) || row.engine.power_hp <= 0 ||
+      !Number.isFinite(row.engine?.volume_l) || row.engine.volume_l <= 0) return null;
+  return JSON.stringify([...fields.map(value => value.trim().toLowerCase()), row.engine.volume_l, row.engine.power_hp]);
+}
+
 function render(rows, stamp) {
   rows.sort((a,b) => a.price_rub - b.price_rub);
   field('status').textContent = 'Подходящих объявлений: ' + rows.length +
     (Number.isFinite(Date.parse(stamp)) ? ' · Данные источника на ' +
     new Date(stamp).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'}) + ' МСК' : '');
   const cards = document.createDocumentFragment();
-  for (const [index,row] of rows.entries()) {
+  const groups = new Map();
+  for (const row of rows) {
+    const key = comparisonKey(row);
+    if (key === null) continue;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(row);
+  }
+  for (const row of rows) {
     const card = document.createElement('article'), link = document.createElement('a');
     link.href = row.url;
     link.textContent = [row.make, row.model, row.generation, '№' + row.id].filter(Boolean).join(' ');
     const detail = document.createElement('p');
     detail.textContent = [money(row.price_rub), row.year + ' г.', row.mileage_km.toLocaleString('ru-RU') + ' км',
-      row.gearbox_label, row.city?.name].filter(Boolean).join(' · ');
-    const comparison = document.createElement('p'), count = rows.length - 1;
-    comparison.textContent = 'Других предложений по фильтрам: ' + count + '. ';
+      row.body_type, row.gearbox_label, row.drive_label, row.engine?.type_label,
+      row.engine?.volume_l && row.engine.volume_l + ' л', row.engine?.power_hp && row.engine.power_hp + ' л. с.', row.city?.name].filter(Boolean).join(' · ');
+    const comparison = document.createElement('p');
+    const group = groups.get(comparisonKey(row)) || [];
+    const index = group.indexOf(row);
+    const count = Math.max(0, group.length - 1);
+    comparison.textContent = 'Аналогов с совпадающими характеристиками: ' + count + '. ';
     if (count >= 5) {
-      // Translate peer ranks to full-list indices, skipping this offer.
-      const priceAt = rank => rows[rank < index ? rank : rank + 1].price_rub;
+      // Skip the selected offer in its sorted group.
+      const priceAt = rank => group[rank < index ? rank : rank + 1].price_rub;
       const median = (priceAt(Math.floor((count-1)/2)) + priceAt(Math.floor(count/2))) / 2;
       const delta = row.price_rub - median;
       comparison.textContent += 'Медиана ' + money(median) + '. ' +
         (delta === 0 ? 'Цена совпадает с медианой.' :
         'Цена ' + (delta > 0 ? 'выше' : 'ниже') + ' на ' + money(Math.abs(delta)) + '.');
-    } else comparison.textContent += 'Для медианы нужно пять аналогов.';
+    } else if (!group.length) comparison.textContent = 'У объявления неполные характеристики для сравнения.';
+    else comparison.textContent += 'Для медианы нужно пять аналогов.';
     card.append(link,detail,comparison); cards.append(card);
   }
   field('offers').replaceChildren(cards);
@@ -102,7 +136,13 @@ field('search').addEventListener('submit', async event => {
     const result = await load(params, AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]));
     if (!controller.signal.aborted) render(result.items.filter(row => eligible(row, km, year)), result.stamp);
   } catch (err) {
-    if (!controller.signal.aborted) field('status').textContent = 'Не удалось получить объявления. ' +
+    if (controller.signal.aborted) return;
+    if (err instanceof UnknownCityError) {
+      field('status').textContent = 'Города «' + params.get('city') + '» нет в справочнике источника. Проверьте название или расширьте поиск.';
+      field('nationwide').hidden = false;
+      return;
+    }
+    field('status').textContent = 'Не удалось получить объявления. ' +
       (err.name === 'Error' ? err.message : 'Проверьте подключение и повторите поиск.');
   }
 });
