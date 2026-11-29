@@ -117,7 +117,26 @@ function render(rows, stamp) {
         'Цена ' + (delta > 0 ? 'выше' : 'ниже') + ' на ' + money(Math.abs(delta)) + '.');
     } else if (!group.length) comparison.textContent = 'У объявления неполные характеристики для сравнения.';
     else comparison.textContent += 'Для медианы нужно пять аналогов.';
-    card.append(link,detail,comparison); cards.append(card);
+    card.append(link,detail,comparison);
+    if (count > 0 && count < 5) {
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = 'Посмотреть аналоги (' + count + ')';
+      const list = document.createElement('ul');
+      for (const peer of group) {
+        if (peer.id === row.id) continue;
+        const item = document.createElement('li');
+        const offer = document.createElement('a');
+        offer.href = peer.url;
+        offer.textContent = money(peer.price_rub) + ' · ' + peer.year + ' г. · ' +
+          peer.mileage_km.toLocaleString('ru-RU') + ' км · №' + peer.id;
+        item.append(offer);
+        list.append(item);
+      }
+      details.append(summary, list);
+      card.append(details);
+    }
+    cards.append(card);
   }
   field('offers').replaceChildren(cards);
 }
