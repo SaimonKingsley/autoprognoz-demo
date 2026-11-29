@@ -21,3 +21,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/check_live_demo.py
+      - name: Check published live search in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/live-search" --ignore-scripts --no-audit --no-fund playwright-core@1.65.1
+          NODE_PATH="$RUNNER_TEMP/live-search/node_modules" node tools/check_live_search.cjs
