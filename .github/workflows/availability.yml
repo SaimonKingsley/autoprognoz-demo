@@ -16,11 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - name: Check local release integrity
-        run: python3 tools/check_demo.py
+        run: python3 tools/check_demo.py demo
       - name: Check live Pages configuration and assets
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 tools/check_live_demo.py
+        run: python3 tools/check_live_demo.py demo
       - name: Check published live search in Chrome
         run: |
           npm install --prefix "$RUNNER_TEMP/live-search" --ignore-scripts --no-audit --no-fund playwright-core@1.65.1
