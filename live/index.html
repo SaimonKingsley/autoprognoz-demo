@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Цены подержанных автомобилей</title>
+<title>АвтоПрогноз — цены подержанных автомобилей</title>
 <style>
-*{box-sizing:border-box}body{margin:auto;padding:24px;max-width:880px;background:#f3f5f4;color:#162622;font:17px/1.5 "Source Sans 3",system-ui,sans-serif}h1{line-height:1.1}form,article{background:white;border:1px solid #c9d3ce;border-radius:12px;padding:18px}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}label{display:grid;gap:4px}input,button{font:inherit;padding:9px;border:1px solid #71827c;border-radius:5px;min-width:0}button{background:#135a45;color:white;cursor:pointer;align-self:end}article{margin:10px 0}article p{margin:6px 0}a{color:#07583f}#status{font-weight:600}
+*{box-sizing:border-box}body{margin:auto;padding:24px;max-width:880px;background:#f3f5f4;color:#162622;font:17px/1.5 "Source Sans 3",system-ui,sans-serif}h1{line-height:1.1}details{margin:10px 0}summary{cursor:pointer}form,article{background:white;border:1px solid #c9d3ce;border-radius:12px;padding:18px}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}label{display:grid;gap:4px}input,button{font:inherit;padding:9px;border:1px solid #71827c;border-radius:5px;min-width:0}button{background:#135a45;color:white;cursor:pointer;align-self:end}article{margin:10px 0}article p{margin:6px 0}a{color:#07583f}#status{font-weight:600}
 </style>
+<header><strong>АвтоПрогноз</strong> · <a href="../demo/">Демо прогноза</a></header>
 <main><h1>Цены подержанных автомобилей</h1>
-<p>Сравните цены предложений в наличии у автосалонов. Поиск охватывает соседние годы выпуска (±1 год) и пробег в пределах ±50 000 км. Для сравнения цен внутри выдачи должны совпадать марка, модель, поколение, кузов, коробка, привод, тип, объём и мощность двигателя.</p>
+<p>Сравните цены предложений в наличии у автосалонов.</p>
+<details><summary>Как подбираются аналоги</summary><p>Поиск охватывает соседние годы выпуска (±1 год) и пробег в пределах ±50 000 км. Для сравнения цен внутри выдачи должны совпадать марка, модель, поколение, кузов, коробка, привод, тип, объём и мощность двигателя. Когда есть хотя бы пять аналогов, цена сравнивается с медианой остальных объявлений группы.</p></details>
 <form id="search">
 <label>Марка<input id="make" required value="Volkswagen"></label>
 <label>Модель<input id="model" required value="Polo"></label>

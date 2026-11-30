@@ -5,7 +5,14 @@ async function check() {
   const browser = await chromium.launch({ channel: 'chrome' });
   try {
     const page = await browser.newPage();
-    await page.goto('https://saimonkingsley.github.io/autoprognoz-demo/live/');
+    const home = 'https://saimonkingsley.github.io/autoprognoz-demo/';
+    await page.goto(home);
+    await page.waitForURL(home + 'live/');
+    await page.getByRole('link', {name:'Демо прогноза', exact:true}).click();
+    await page.waitForURL(home + 'demo/');
+    await page.locator('#make option').first().waitFor({state:'attached'});
+    await page.getByRole('link', {name:'Найти реальные предложения автосалонов'}).click();
+    await page.waitForURL(home + 'live/');
     const apiResponse = page.waitForResponse(response => {
       const url = new URL(response.url());
       return url.origin === 'https://autosalons.ru' && url.pathname === '/api/cars/';
@@ -23,7 +30,7 @@ async function check() {
       console.log('Поиск выполнен. Выдача пуста, переход к продавцу пропущен.');
       return;
     }
-    const seller = cards.first().getByRole('link');
+    const seller = cards.first().locator(':scope > a');
     const href = new URL(await seller.getAttribute('href'));
     assert.equal(href.origin, 'https://autosalons.ru');
     const [destination] = await Promise.all([
